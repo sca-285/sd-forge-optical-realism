@@ -12,8 +12,35 @@ from lib_or import fx
 _depth_pipe = None
 _depth_pipe_name = None
 
-def get_depth_pipe(model_size="vitl"):
-    """Lazy-load Depth Anything V2 pipeline"""
+# VRAM a depth model needs while it runs (weights in fp16 + activations).
+DEPTH_NEED_MB = {
+    "Small (vits)": 300, "Base (vitb)": 700, "Large (vitl)": 1800,
+    "vits": 300, "vitb": 700, "vitl": 1800,
+    "MoGe-3 Large (vitl)": 2200, "MoGe-3 Giant (vitg)": 4500,
+}
+
+
+def depth_need(model_size):
+    return DEPTH_NEED_MB.get(model_size, 1800) * (1 << 20)
+
+
+def _place_pipe(pipe, device):
+    """fp16 on the GPU (half the VRAM, the map is 8-bit anyway), fp32 on the
+    CPU, where fp16 is slow or unsupported."""
+    device = torch.device(device)
+    dtype = torch.float16 if device.type == "cuda" else torch.float32
+    pipe.model.to(device=device, dtype=dtype)
+    pipe.device = device
+    # Older transformers cast the inputs to pipe.torch_dtype; newer ones read
+    # the dtype off the model and make the attribute read-only.
+    try:
+        pipe.torch_dtype = dtype
+    except AttributeError:
+        pass
+
+
+def get_depth_pipe(model_size="vitl", device=None):
+    """Lazy-load the Depth Anything V2 pipeline, placed on `device`."""
     global _depth_pipe, _depth_pipe_name
 
     model_map = {
@@ -30,24 +57,12 @@ def get_depth_pipe(model_size="vitl"):
     if _depth_pipe is None or _depth_pipe_name != model_id:
         from transformers import pipeline
         print(f"[Optical Realism] Loading Depth Anything V2: {model_id}")
-        # fp16 on CUDA: Depth-Anything-V2-Large is ~1.3 GB in fp32 and it sits
-        # next to the checkpoint for the whole session. Half of that is enough
-        # for a depth map that gets quantised to 8 bits anyway.
-        kwargs = {}
-        if str(devices.device).startswith("cuda"):
-            kwargs["torch_dtype"] = torch.float16
-        _depth_pipe = pipeline(
-            task="depth-estimation",
-            model=model_id,
-            device=str(devices.device),
-            **kwargs
-        )
+        _depth_pipe = None
+        _depth_pipe = pipeline(task="depth-estimation", model=model_id)
         _depth_pipe_name = model_id
         print("[Optical Realism] Depth model loaded.")
-    else:
-        # Back from the CPU if park_depth_pipe() put it there after the last job.
-        _depth_pipe.model.to(_depth_pipe.device)
-
+    # Back from the CPU if park_depth_pipe() put it there after the last job.
+    _place_pipe(_depth_pipe, device if device is not None else devices.device)
     return _depth_pipe
 
 
@@ -57,12 +72,19 @@ def park_depth_pipe():
     This frees the VRAM and brings the model back far faster than re-reading
     it from disk (1.3 GB for Large).
     """
+    from lib_or import depth_moge, gpu
+    free_ram = gpu.ram_available()
+    if free_ram is not None and free_ram < 4 * 1024 ** 3:
+        # System RAM is short too: keeping a 1-2 GB model there would push
+        # Windows into swapping. Re-reading it next job is cheaper.
+        print("[Optical Realism] Less than 4 GB of system RAM free: depth model unloaded instead of parked.")
+        unload_depth_pipe()
+        return
     if _depth_pipe is not None:
         try:
-            _depth_pipe.model.to("cpu")
+            _depth_pipe.model.to("cpu")      # dtype kept: fp16 parks in half the RAM
         except Exception:
             pass
-    from lib_or import depth_moge
     depth_moge.park()
     devices.torch_gc()
 
@@ -70,7 +92,6 @@ def park_depth_pipe():
 def unload_depth_pipe():
     """Drop the depth model completely (frees system RAM too)."""
     global _depth_pipe, _depth_pipe_name
-    park_depth_pipe()
     _depth_pipe = None
     _depth_pipe_name = None
     from lib_or import depth_moge
@@ -78,18 +99,20 @@ def unload_depth_pipe():
     devices.torch_gc()
 
 
-def generate_depth_map(pil_image: Image.Image, model_size="vitl", refine_steps=3) -> Image.Image:
+def generate_depth_map(pil_image: Image.Image, model_size="vitl", refine_steps=3, device=None) -> Image.Image:
     if pil_image is None:
         return None
+    device = device if device is not None else devices.device
 
     from lib_or import depth_moge
     if depth_moge.is_moge(model_size):
         # One depth model in VRAM at a time.
-        park_depth_pipe()
-        return depth_moge.depth_map(pil_image, model_size, devices.device, refine_steps)
+        if _depth_pipe is not None:
+            _depth_pipe.model.to("cpu")
+        return depth_moge.depth_map(pil_image, model_size, device, refine_steps)
     depth_moge.park()
 
-    pipe = get_depth_pipe(model_size)
+    pipe = get_depth_pipe(model_size, device)
     result = pipe(pil_image)
     depth = result["depth"]          # PIL Image (mode L)
 
@@ -350,6 +373,7 @@ def apply_optical_realism(
     scanlines: float = 0.0,
     scan_pitch: float = 3.0,
     glitch: float = 0.0,
+    device=None,
     # 7. Framing
     scale_with_resolution: bool = True,
     seed: int = None,
@@ -364,7 +388,7 @@ def apply_optical_realism(
     Both image and depth_map are PIL Images.
     """
 
-    device = devices.device
+    device = torch.device(device) if device is not None else devices.device
 
     # Alpha is not an optical quantity; keep it aside and restore it at the end.
     alpha = image.getchannel("A") if image.mode == "RGBA" else None

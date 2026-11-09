@@ -14,7 +14,8 @@ EXTENSION_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if EXTENSION_ROOT not in sys.path:
     sys.path.insert(0, EXTENSION_ROOT)
 
-from optical_realism_core import apply_optical_realism, generate_depth_map, park_depth_pipe  # noqa: E402
+from optical_realism_core import apply_optical_realism, depth_need, generate_depth_map, park_depth_pipe  # noqa: E402
+from lib_or import gpu  # noqa: E402
 from lib_or.blur import BLUR_AVAILABLE, apply_blur_effect  # noqa: E402
 from lib_or.controls import (  # noqa: E402
     APERTURES, BY_NAME, GROUP_OF, INFOTEXT_KEY, NAMES, SETTINGS_ONLY, coerce, effective, from_infotext, is_noop,
@@ -67,7 +68,7 @@ def _image_seed(p, image):
     return zlib.crc32(image.resize((32, 32)).tobytes())
 
 
-def render(image, s, depth_map, seed=None):
+def render(image, s, depth_map, seed=None, device=None):
     """Apply settings `s` to `image`. Split out of the hook so it can be tested."""
     on = s
     s = effective(s)
@@ -137,6 +138,7 @@ def render(image, s, depth_map, seed=None):
         glitch=min(v["glitch"], 1.5),
         scale_with_resolution=s["scale_with_resolution"],
         seed=seed,
+        device=device,
     )
 
     if on["en_blur"] and BLUR_AVAILABLE:
@@ -324,24 +326,32 @@ class Script(scripts.Script):
 
         try:
             image = pp.image
-            if needs_depth(s):
-                if s["auto_depth"]:
-                    depth_map = generate_depth_map(image, model_size=s["depth_model"],
-                                                   refine_steps=s["moge_refine"])
-                elif depth_image is not None:
-                    depth_map = depth_image.convert("L")
+            # Effects keep about 80 float copies of the picture in flight; the
+            # depth model sits next to them. On the GPU only if it has room
+            # (Forge is asked to unload first), else the CPU.
+            need = gpu.image_need(image, 80)
+            if needs_depth(s) and s["auto_depth"]:
+                need += depth_need(s["depth_model"])
+            device = gpu.pick(devices.device, need, "Optical Realism")
+            with gpu.Timer("Optical Realism", device):
+                if needs_depth(s):
+                    if s["auto_depth"]:
+                        depth_map = generate_depth_map(image, model_size=s["depth_model"],
+                                                       refine_steps=s["moge_refine"], device=device)
+                    elif depth_image is not None:
+                        depth_map = depth_image.convert("L")
+                    else:
+                        print("[Optical Realism] Auto depth is off and no depth map was given; "
+                              "depth effects skipped.")
+                        s = settings(s, en_dof=False, en_atmos=False, light_wrap=0.0, flash=0.0,
+                                     blur_depth=False)
+                        # God rays still work on a flat map, only without the far-first weighting.
+                        depth_map = Image.new("L", image.size, 128)
                 else:
-                    print("[Optical Realism] Auto depth is off and no depth map was given; "
-                          "depth effects skipped.")
-                    s = settings(s, en_dof=False, en_atmos=False, light_wrap=0.0, flash=0.0,
-                                 blur_depth=False)
-                    # God rays still work on a flat map, only without the far-first weighting.
+                    # A flat map is inert for every path that reads one.
                     depth_map = Image.new("L", image.size, 128)
-            else:
-                # A flat map is inert for every path that reads one.
-                depth_map = Image.new("L", image.size, 128)
 
-            result = render(image, s, depth_map, seed=_image_seed(p, image))
+                result = render(image, s, depth_map, seed=_image_seed(p, image), device=device)
         except Exception as exc:
             traceback.print_exc()
             print(f"[Optical Realism] Error, image left untouched: {exc}")

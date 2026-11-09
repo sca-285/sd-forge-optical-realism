@@ -160,6 +160,14 @@ the background eases off while the subject stays sharp. They need
 
 ## Notes
 
+**VRAM.** Before it touches the GPU, the extension checks how much VRAM is
+really free. If Forge has filled it with the checkpoint (large models, low-VRAM
+mode), Forge is asked to unload models first, as it does itself before the VAE;
+if there is still not enough room, the step runs on the CPU. On Windows this
+avoids the driver spilling into system RAM, where post-processing slows to a
+crawl and seems stuck at 99-100 %. The console says where each step ran and how
+long it took.
+
 - Depth of field, haze, light wrap, flash, god rays and depth-aware blur read a depth map.
   Everything else runs without one. The depth model is parked in system RAM
   between jobs. Choose it under **Depth model**:
@@ -223,6 +231,7 @@ restores it. The older `Geometry(...) | DOF(...)` format still pastes.
 scripts/optical_realism.py   UI + host hooks
 optical_realism_core.py      the optics (pure torch) and the depth model
 lib_or/controls.py           every control, declared once (UI, presets, PNG info)
+lib_or/gpu.py                GPU or CPU: checks free VRAM, asks Forge to make room
 lib_or/presets.py            the 28 camera presets and their groups
 lib_or/layout.py             tabs and guide texts
 lib_or/blur.py               Extra blur via blurgenerator

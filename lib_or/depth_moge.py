@@ -25,6 +25,7 @@ MODELS = {
 
 _model = None
 _model_name = None
+_model_kind = None
 _notes = set()
 
 
@@ -92,11 +93,15 @@ def _load(name, device):
 
 
 def get_model(name, device):
-    global _model, _model_name
-    if _model is None or _model_name != name:
+    global _model, _model_name, _model_kind
+    # A model built for the GPU is part fp16 and may carry the refiner; one
+    # built for the CPU is fp32 without it. Rebuild when the kind changes
+    # (the GPU had no room this time, or has room again).
+    kind = device.type
+    if _model is None or _model_name != name or _model_kind != kind:
         _model = None
         _model = _load(name, device)
-        _model_name = name
+        _model_name, _model_kind = name, kind
     _model.to(device)
     return _model
 
