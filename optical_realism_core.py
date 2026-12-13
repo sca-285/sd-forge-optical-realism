@@ -31,8 +31,8 @@ def _place_pipe(pipe, device):
     dtype = torch.float16 if device.type == "cuda" else torch.float32
     pipe.model.to(device=device, dtype=dtype)
     pipe.device = device
-    # Older transformers cast the inputs to pipe.torch_dtype; newer ones read
-    # the dtype off the model and make the attribute read-only.
+    # Older transformers cast the inputs to pipe.torch_dtype; 5.x reads the
+    # dtype off the model (pipe.dtype) and makes the attribute read-only.
     try:
         pipe.torch_dtype = dtype
     except AttributeError:

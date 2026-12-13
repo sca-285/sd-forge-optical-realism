@@ -22,8 +22,15 @@ MARGIN = 768 * MB          # headroom for the allocator, cuDNN workspaces, fragm
 
 
 def _memory_manager():
-    """Forge's model manager (newer and older layouts), or None elsewhere."""
-    for name in ("backend.memory_management", "ldm_patched.modules.model_management"):
+    """The WebUI's model manager, or None elsewhere.
+
+    Forge and Forge Neo: backend.memory_management. Older reForge:
+    ldm_patched.modules.model_management. New reForge (vendored ComfyUI):
+    comfy.model_management. comfy comes last so a stray ComfyUI install
+    never wins over the WebUI's own manager.
+    """
+    for name in ("backend.memory_management", "ldm_patched.modules.model_management",
+                 "comfy.model_management"):
         try:
             return importlib.import_module(name)
         except Exception:
@@ -47,7 +54,7 @@ def make_room(need, device):
         except TypeError:
             mm.free_memory(need, device, [])
         except Exception as exc:  # noqa: BLE001 - a failed unload only means less room
-            print(f"[post-processing] Could not ask Forge to free VRAM: {exc}")
+            print(f"[post-processing] Could not ask the WebUI to free VRAM: {exc}")
     torch.cuda.empty_cache()
 
 
