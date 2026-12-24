@@ -27,7 +27,7 @@ by skatardude10.
 ```
 
 Seven tabs, each with its **Enable** box (Depth of Field also holds Tilt-shift, with its own); a freshly ticked tab starts from the
-original node's values. 28 camera presets in six groups; a preset ticks the tabs it uses and
+original node's values. 37 camera presets in six groups; a preset ticks the tabs it uses and
 unticks the rest, and never touches Intensity or the depth settings.
 
 **Picking a preset**: a carousel of small icons, one per preset, each the preset on a sample picture with a short word mark and its group. The chips above it filter by group, the arrows (or a sideways scroll) move along, a click applies the preset. Hover a card for its description.
@@ -90,6 +90,15 @@ Complete looks, from the first extension to the last.
 | Garden storybook portrait | Gentle | Swirly Vintage Portrait | Auteur: Pastel Symmetry |
 | Nature up close | Standard | Macro Close-up | Natural: HDR Detail |
 | Digital breakdown | Repair Only | Glitch Art | Splash: Neon Blue |
+| Race day, panning | Standard | Panning Motion | Natural: Vivid Pop |
+| Night out on film | Natural | Disposable Camera | Mood: Flash Snapshot |
+| Skate session | Standard | Fisheye Action Cam | Film: Cross Process |
+| Wildlife from the hide | Standard | Telephoto Compression | Natural: HDR Detail |
+| Sun going down over the hills | Keep the Mood | Golden Hour Haze | Mood: Golden Hour |
+| Glamour portrait | Gentle | Soft Focus Glamour | Portrait: Soft Glamour |
+| Candlelit dinner | Keep the Mood | Candlelit Room | Film: Tungsten Amber |
+| Club gig | Keep the Mood | Concert Smoke | Film: Red Neon Night |
+| Found CCTV footage | Repair Only | Security Camera | B&W: Hard Noir |
 
 ### Partners for every camera
 
@@ -127,6 +136,15 @@ Digital Mastering preset appears at least once.
 | Glitch Art | Splash: Neon Blue · Mood: Cyberpunk Neon · Cinema: Digital Green | Repair Only |
 | Retro Glass | Portrait: Editorial Crisp · Film: Portra Golden · Auteur: Matte Street · Film: Faded Vintage | Natural |
 | Retro Glass Deep | Film: Portra Golden · Auteur: Mood for Love · Film: Emerald · Portrait: Golden Skin | Natural |
+| Panning Motion | Natural: Vivid Pop · Cinema: Blockbuster · Film: Travel Ektar | Standard |
+| Disposable Camera | Mood: Flash Snapshot · Film: Cross Process · Film: Instant Photo · Film: Faded Vintage | Natural |
+| Fisheye Action Cam | Film: Cross Process · Natural: Vivid Pop · Natural: Crisp Clear | Standard |
+| Telephoto Compression | Natural: HDR Detail · Film: Velvia · Mood: Autumn Warmth · Cinema: Desert Heat | Standard |
+| Golden Hour Haze | Mood: Golden Hour · Auteur: Golden Anamorphic · Cinema: Desert Heat · Mood: Autumn Warmth | Keep the Mood |
+| Soft Focus Glamour | Portrait: Soft Glamour · Portrait: Golden Skin · Mood: Lavender Dusk · Auteur: Mood for Love | Gentle |
+| Candlelit Room | Film: Tungsten Amber · Auteur: Mood for Love · Cinema: Moody Dark · Portrait: Golden Skin | Keep the Mood |
+| Concert Smoke | Film: Red Neon Night · Mood: Cyberpunk Neon · Auteur: Fallen Angels · Cinema: Moody Dark | Keep the Mood |
+| Security Camera | B&W: Hard Noir · Cinema: Digital Green · B&W: Classic Silver | Repair Only |
 
 Keep the Mood is the right correction for any picture whose colour or
 darkness is the point (night, neon, candle light, fog); Repair Only for
@@ -232,7 +250,7 @@ scripts/optical_realism.py   UI + host hooks
 optical_realism_core.py      the optics (pure torch) and the depth model
 lib_or/controls.py           every control, declared once (UI, presets, PNG info)
 lib_or/gpu.py                GPU or CPU: checks free VRAM, asks Forge to make room
-lib_or/presets.py            the 28 camera presets and their groups
+lib_or/presets.py            the 37 camera presets and their groups
 lib_or/layout.py             tabs and guide texts
 lib_or/blur.py               Extra blur via blurgenerator
 lib_or/depth_moge.py         MoGe-3 depth maps

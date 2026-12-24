@@ -82,6 +82,37 @@ _P = {
     "Retro Glass Deep": dict(
         chromatic_aberration=0.006, grain=0.040, vignette=0.20, halation=0.06, highlight_rolloff=0.25,
         blur_type="Lens", blur_depth=True, min_blur=0, max_blur=4),
+    # Panning with a moving subject: a depth-aware horizontal motion blur (the
+    # Blur tab, needs blurgenerator) streaks the background, the subject holds.
+    "Panning Motion": dict(
+        blur_type="Motion", blur_depth=True, motion_angle=0, min_blur=0, max_blur=30, num_layers=16,
+        vignette=0.10, grain=0.015),
+    "Disposable Camera": dict(
+        flash=0.55, flash_reach=0.55, lens_distortion=0.020, field_curvature=0.30,
+        chromatic_aberration=0.004, vignette=0.35, grain=0.035, highlight_rolloff=0.10,
+        date_stamp=True, stamp_format="'YY MM DD", stamp_position="Bottom right"),
+    "Fisheye Action Cam": dict(
+        lens_distortion=0.30, chromatic_aberration=0.006, purple_fringe=0.15, vignette=0.25,
+        grain=0.010),
+    "Telephoto Compression": dict(
+        aperture="f/2.8", lens_distortion=-0.015, vignette=0.08, haze=0.22, lift_blacks=0.05,
+        depth_offset=0.30, highlight_rolloff=0.10),
+    "Golden Hour Haze": dict(
+        haze=0.30, haze_color="Warm morning", depth_offset=0.15, light_wrap=0.22, flare=0.15,
+        bloom=0.12, halation=0.05, highlight_rolloff=0.20),
+    "Soft Focus Glamour": dict(
+        aperture="f/2.0", promist=0.30, bloom=0.15, halation=0.06, light_wrap=0.10, vignette=0.20,
+        grain=0.010, highlight_rolloff=0.30),
+    "Candlelit Room": dict(
+        aperture="f/1.4", bloom=0.25, halation=0.15, promist=0.10, haze=0.12, haze_color="Smoke",
+        depth_offset=0.20, vignette=0.35, grain=0.030, highlight_rolloff=0.25),
+    "Concert Smoke": dict(
+        rays=0.65, rays_length=0.7, haze=0.45, haze_color="Smoke", depth_offset=0.0, bloom=0.20,
+        flare=0.10, halation=0.06, grain=0.025),
+    "Security Camera": dict(
+        lens_distortion=0.12, vignette=0.20, vhs=0.25, scanlines=0.45, scan_pitch=3.0,
+        grain=0.040, mono_grain=True, date_stamp=True, stamp_format="YYYY.MM.DD",
+        stamp_position="Top right", stamp_size=0.8),
 }
 
 PRESETS = {name: compose(p) for name, p in _P.items()}
@@ -100,6 +131,9 @@ CATEGORIES = {
     "Digital Flash": "Night",
     "VHS Home Video": "Retro", "CRT Screen": "Retro", "Glitch Art": "Retro",
     "Retro Glass": "Film", "Retro Glass Deep": "Film",
+    "Panning Motion": "Everyday", "Disposable Camera": "Film", "Fisheye Action Cam": "Lens",
+    "Telephoto Compression": "Lens", "Golden Hour Haze": "Light", "Soft Focus Glamour": "Light",
+    "Candlelit Room": "Night", "Concert Smoke": "Night", "Security Camera": "Retro",
 }
 
 DESCRIPTIONS = {
@@ -133,4 +167,17 @@ DESCRIPTIONS = {
     "Glitch Art": "Torn, colour-split digital glitches over a soft tape picture.",
     "Retro Glass": "Colour fringes and film grain, the background softly lens-blurred by depth (far blur 2).",
     "Retro Glass Deep": "The same old glass with a stronger depth lens blur (far blur 4) and a little halation.",
+    "Panning Motion": "Panned with a moving subject: the background streaks sideways. Needs a depth map (auto).",
+    "Disposable Camera": "Plastic flash camera: hard light, soft corners, grain, an orange date. Needs a depth "
+                         "map (auto).",
+    "Fisheye Action Cam": "Ultra-wide action camera: strongly bowed lines, fringed edges, dark corners.",
+    "Telephoto Compression": "Long lens: pincushion pull, the background softened and hazed. Needs a depth map "
+                             "(auto).",
+    "Golden Hour Haze": "Low sun through warm air: amber haze, light wrap, a little flare. Needs a depth map "
+                        "(auto).",
+    "Soft Focus Glamour": "Diffusion filter, fast lens: skin and highlights glow, the background melts. Needs a "
+                          "depth map (auto).",
+    "Candlelit Room": "Wide open by candle light: glowing flames, a smoky dark room. Needs a depth map (auto).",
+    "Concert Smoke": "Stage lights cutting beams through smoke, with glow and flare. Needs a depth map (auto).",
+    "Security Camera": "CCTV: wide bowed lens, scanlines, coarse grain and a timestamp in the corner.",
 }

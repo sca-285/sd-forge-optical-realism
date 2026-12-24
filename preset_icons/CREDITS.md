@@ -32,3 +32,12 @@ Each icon is a photo from the [Open Images](https://storage.googleapis.com/openi
 | Glitch Art | [Huge Flat Panel Display](https://www.flickr.com/photos/mrbill/274832860) | Bill Bradford |
 | Retro Glass | [IMG_1076](https://www.flickr.com/photos/visentico/7187403444) | Sento |
 | Retro Glass Deep | [POR 0452](https://www.flickr.com/photos/hydropeek/2563686098/) | hydropeek |
+| Panning Motion | [Coupe-de-France, St-Brieuc](https://www.flickr.com/photos/dalregobeyond/5708073134) | dalregobeyond |
+| Disposable Camera | [Vacation Drinks](https://www.flickr.com/photos/smays/18272265212) | Steve Mays |
+| Fisheye Action Cam | [Wipeout 1](https://www.flickr.com/photos/kaichanvong/2873637081) | Kai Chan Vong |
+| Telephoto Compression | [Maned Wolf (Chrysocyon Brachyurus), Hamerton Zoo](https://www.flickr.com/photos/spencer77/4901282571) | Spencer Wright |
+| Golden Hour Haze | [Jaipur, India](https://www.flickr.com/photos/robphoto/2928726069) | Russ Bowling |
+| Soft Focus Glamour | [Red](https://www.flickr.com/photos/forgotever/3134586723) | 婠 玥 |
+| Candlelit Room | [Remember](https://www.flickr.com/photos/carolineapollo/2558696916/) | caroline.apollo |
+| Concert Smoke | [Brown Sugar Sessions 0714](https://www.flickr.com/photos/132551717@N02/20738100121) | Benjamin Cowling |
+| Security Camera | [IMG_5913](https://www.flickr.com/photos/77021165@N03/7998502688) | Brad Davis, AICP |
