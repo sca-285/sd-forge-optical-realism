@@ -7,6 +7,8 @@ composite. Works on Forge, reForge and Forge Classic (Neo).
 Adapted from [ComfyUI-Optical-Realism](https://github.com/skatardude10/ComfyUI-Optical-Realism)
 by skatardude10.
 
+<img src="docs/panel.webp" width="560" alt="The Optical Realism panel with the Portrait 85mm f/1.8 preset">
+
 ![Preset reference](preset_reference.jpg)
 
 ## Layout
