@@ -231,6 +231,20 @@ long it took.
 - With Auto depth off and no map supplied, only the depth effects are skipped.
 - *Extra blur* needs `blurgenerator` (installed by `install.py`).
 
+## Extras tab
+
+The same panel, presets and sliders are also in **Extras**, for pictures that are
+already made: a single image, a batch or a folder. Tick any combination of this
+extension and Auto Color Corrector, Living Skin and Digital Mastering there;
+whatever the click order, they run after the upscalers and face restorers as Auto
+Color Corrector, Living Skin, Optical Realism, Digital Mastering. The two panels are
+separate: ticking one in Extras changes nothing in txt2img. The settings used are
+written to the picture's `postprocessing` PNG info. A picture that already carries
+Optical Realism in its PNG info gets a warning, since Extras would apply it a second
+time.
+
+**Settings > Postprocessing** can change the order or hide the panel from Extras.
+
 ## X/Y/Z plot
 
 Axes for the X/Y/Z plot script, under `[OR]`: Preset, Intensity, Aperture,
@@ -263,6 +277,7 @@ javascript/or_carousel.js    the preset carousel (clicks, filter, scroll)
 preset_icons/                the preset icons, one picture per preset
 lib_or/stamp.py              the seven-segment date stamp
 lib_or/xyz.py                X/Y/Z plot axes
+lib_or/extras.py             the panel in the Extras tab
 lib_or/fx.py                 bokeh shapes, streak, star filter, god rays, fringing, tilt-shift, retro video
 preset_reference.jpg         the preset reference picture
 style.css                    reference box, preset carousel

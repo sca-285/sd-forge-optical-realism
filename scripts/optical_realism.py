@@ -7,7 +7,7 @@ import zlib
 
 import gradio as gr
 from PIL import Image
-from modules import devices, script_callbacks, scripts
+from modules import devices, script_callbacks, scripts, scripts_postprocessing
 from modules.ui_components import InputAccordion
 
 EXTENSION_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -15,7 +15,7 @@ if EXTENSION_ROOT not in sys.path:
     sys.path.insert(0, EXTENSION_ROOT)
 
 from optical_realism_core import apply_optical_realism, depth_need, generate_depth_map, park_depth_pipe  # noqa: E402
-from lib_or import gpu  # noqa: E402
+from lib_or import extras, gpu  # noqa: E402
 from lib_or.blur import BLUR_AVAILABLE, apply_blur_effect  # noqa: E402
 from lib_or.controls import (  # noqa: E402
     APERTURES, BY_NAME, GROUP_OF, INFOTEXT_KEY, NAMES, SETTINGS_ONLY, coerce, effective, from_infotext, is_noop,
@@ -200,7 +200,9 @@ class Script(scripts.Script):
         return scripts.AlwaysVisible
 
     def ui(self, is_img2img):
-        tab = "img2img" if is_img2img else "txt2img"
+        return self.panel("img2img" if is_img2img else "txt2img")
+
+    def panel(self, tab):
         comps = {}
 
         def add(name):
@@ -365,3 +367,25 @@ class Script(scripts.Script):
         # Once per job: park the depth model in system RAM, reused next job.
         park_depth_pipe()
         devices.torch_gc()
+
+
+class OpticalRealismExtras(scripts_postprocessing.ScriptPostprocessing):
+    """The panel in the Extras tab, for pictures that are already made."""
+    name = "Optical Realism"
+    # After the upscalers (1000) and face restorers (2000, 3000), and in the
+    # family's own order: Auto Color Corrector, Living Skin, Optical Realism,
+    # Digital Mastering. Settings > Postprocessing can reorder or hide it.
+    order = 3130
+    extra_only = True    # reForge: do not offer it for txt2img, which has the panel
+
+    def ui(self):
+        self.script = Script()
+        return extras.controls(self.script.panel("extras"), ["enabled", "depth_image", *NAMES])
+
+    def process_firstpass(self, pp, enabled=False, **args):
+        if enabled:
+            extras.warn_if_applied(pp.image, INFOTEXT_KEY, self.name)
+
+    def process(self, pp, enabled=False, **args):
+        if enabled:
+            extras.run(self.script, pp, [enabled, *args.values()])
